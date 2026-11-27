@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的世界 26.3 服务器</title>
+<style>
+  :root{
+    --bg:#0d1110;
+    --panel:#161b15;
+    --panel2:#1c231a;
+    --border:#2e3528;
+    --green:#5ec44d;
+    --green-dark:#3c8a30;
+    --green-glow:#6be04f;
+    --gold:#f2c94c;
+    --text:#e9efe4;
+    --muted:#9aa88f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--green);text-decoration:none;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px;}
+
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      linear-gradient(rgba(94,196,77,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(94,196,77,.045) 1px,transparent 1px);
+    background-size:42px 42px;
+    mask-image:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.25));
+  }
+
+  header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(13,17,16,.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:66px;}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.5px;}
+  .logo{
+    width:34px;height:34px;border-radius:6px;position:relative;
+    background:linear-gradient(180deg,#7dcb5a,#4d9a35);
+    box-shadow:inset 0 -8px 0 rgba(0,0,0,.22),inset 0 0 0 2px rgba(255,255,255,.08);
+  }
+  .logo::after{
+    content:"";position:absolute;inset:6px;border-radius:3px;
+    background:repeating-conic-gradient(rgba(255,255,255,.22) 0 25%,transparent 0 50%);
+    background-size:8px 8px;
+  }
+  .brand small{display:block;font-size:11px;color:var(--muted);font-weight:500;}
+  .nav-cta{
+    background:var(--green);color:#0b120a;border:none;
+    padding:9px 18px;border-radius:8px;font-weight:800;font-size:14px;cursor:pointer;
+    box-shadow:0 3px 0 var(--green-dark);
+    transition:.15s;
+  }
+  .nav-cta:hover{filter:brightness(1.08);}
+  .nav-cta:active{transform:translateY(2px);box-shadow:0 1px 0 var(--green-dark);}
+
+  .hero{position:relative;z-index:1;text-align:center;padding:84px 0 64px;}
+  .hero h1{
+    font-size:clamp(30px,5vw,52px);font-weight:900;letter-spacing:1px;
+    text-shadow:0 4px 0 rgba(0,0,0,.4);
+  }
+  .hero h1 .accent{color:var(--green-glow);}
+  .hero p{max-width:620px;margin:18px auto 0;color:var(--muted);font-size:17px;}
+  .hero-actions{display:flex;gap:14px;justify-content:center;margin-top:30px;flex-wrap:wrap;}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:13px 26px;border-radius:10px;font-weight:800;font-size:15px;cursor:pointer;border:none;
+    transition:.15s;
+  }
+  .btn-primary{background:var(--green);color:#0b120a;box-shadow:0 4px 0 var(--green-dark);}
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-primary:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-dark);}
+  .btn-ghost{background:var(--panel2);color:var(--text);border:1px solid var(--border);}
+  .btn-ghost:hover{border-color:var(--green);}
+
+  /* 服务器状态 */
+  .status{
+    display:inline-flex;align-items:center;gap:9px;
+    margin-top:24px;padding:9px 18px;border-radius:999px;
+    background:var(--panel);border:1px solid var(--border);
+    font-weight:700;font-size:14px;color:var(--text);
+  }
+  .status .dot{width:10px;height:10px;border-radius:50%;background:#8a8a8a;flex:0 0 auto;}
+  .status.online{color:var(--green-glow);border-color:var(--green-dark);}
+  .status.online .dot{background:var(--green-glow);box-shadow:0 0 10px var(--green-glow);}
+  .status.offline{color:#e06b6b;border-color:#7a3535;}
+  .status.offline .dot{background:#e06b6b;box-shadow:0 0 10px #e06b6b;}
+  .status.checking{color:var(--gold);border-color:#6b5a1f;}
+  .status.checking .dot{background:var(--gold);box-shadow:0 0 10px var(--gold);}
+  .status-hint{margin-top:8px;font-size:12px;color:#9a9a9a;letter-spacing:.5px;}
+  .status-hint b{color:var(--gold);font-weight:700;}
+
+  .cards{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding-bottom:20px;}
+  .card{
+    background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px;
+  }
+  .card .icon{font-size:26px;}
+  .card h3{font-size:16px;margin:10px 0 6px;}
+  .card .big{font-size:21px;font-weight:900;letter-spacing:.5px;color:var(--green-glow);word-break:break-all;}
+  .card .sub{color:var(--muted);font-size:13px;margin-top:6px;}
+  .copy-btn{
+    margin-top:14px;width:100%;background:var(--panel2);color:var(--text);
+    border:1px solid var(--border);border-radius:8px;padding:9px;font-weight:700;font-size:13px;cursor:pointer;
+    transition:.15s;
+  }
+  .copy-btn:hover{border-color:var(--green);color:var(--green);}
+  .copy-btn.copied{border-color:var(--green);color:var(--green);background:rgba(94,196,77,.1);}
+
+  section.block{position:relative;z-index:1;padding:46px 0;}
+  section.block h2{
+    font-size:26px;font-weight:900;margin-bottom:22px;display:flex;align-items:center;gap:10px;
+  }
+  section.block h2::before{
+    content:"";width:6px;height:24px;border-radius:3px;background:var(--green);
+    box-shadow:0 0 14px var(--green-glow);
+  }
+  .panel{
+    background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px;
+  }
+  .req-row{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px dashed var(--border);flex-wrap:wrap;}
+  .req-row:last-child{border-bottom:none;}
+  .req-row .k{color:var(--muted);}
+  .req-row .v{font-weight:800;text-align:right;}
+
+  .steps{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+  .step{display:flex;gap:14px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;}
+  .step .num{
+    flex:0 0 38px;height:38px;border-radius:9px;background:var(--green);color:#0b120a;
+    display:grid;place-items:center;font-weight:900;font-size:18px;box-shadow:0 3px 0 var(--green-dark);
+  }
+  .step h4{font-size:15px;margin-bottom:4px;}
+  .step p{color:var(--muted);font-size:13.5px;}
+  .step code{
+    background:#0b120a;border:1px solid var(--border);border-radius:5px;padding:2px 8px;
+    font-family:"Cascadia Code","Consolas",monospace;color:var(--green-glow);font-size:13px;
+    white-space:nowrap;
+  }
+
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .feature{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;}
+  .feature .f-icon{font-size:24px;}
+  .feature h4{margin:10px 0 6px;font-size:15px;}
+  .feature p{color:var(--muted);font-size:13.5px;}
+
+  footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:30px 0;text-align:center;color:var(--muted);font-size:13px;}
+
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);
+    background:var(--green);color:#0b120a;font-weight:800;padding:11px 22px;border-radius:10px;
+    opacity:0;transition:.25s;z-index:99;pointer-events:none;box-shadow:0 6px 22px rgba(0,0,0,.4);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* ===== 滚动入场动画 ===== */
+  .reveal{
+    opacity:0;transform:translateY(28px);
+    transition:opacity .6s ease,transform .6s ease;
+  }
+  .reveal.visible{opacity:1;transform:translateY(0);}
+  .cards .card:nth-child(2),
+  .steps .step:nth-child(2),
+  .features .feature:nth-child(2){transition-delay:.08s;}
+  .cards .card:nth-child(3),
+  .steps .step:nth-child(3),
+  .features .feature:nth-child(3){transition-delay:.16s;}
+  .steps .step:nth-child(4){transition-delay:.24s;}
+
+  @media(max-width:760px){
+    .cards,.features{grid-template-columns:1fr;}
+    .steps{grid-template-columns:1fr;}
+    .nav-cta{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 导航 ===== -->
+<header>
+  <div class="wrap nav">
+    <div class="brand">
+      <span class="logo"></span>
+      <div>
+        <span id="nav-name">我的世界 26.3 服务器</span>
+        <small>原版生存 · 纯净默认</small>
+      </div>
+    </div>
+    <button class="nav-cta" onclick="copyIp(this)">复制地址</button>
+  </div>
+</header>
+
+<!-- ===== Hero ===== -->
+<div class="hero wrap">
+  <h1>我的世界 <span class="accent" id="hero-version">26.3</span> 服务器</h1>
+  <p>原版生存玩法，全默认配置，不魔改不花哨。带上客户端，输个地址，进服就玩。</p>
+  <div class="hero-actions">
+    <button class="btn btn-primary" onclick="copyIp(this)">📋 复制服务器地址</button>
+    <a class="btn btn-primary" href="https://wwaps.lanzoue.com/iJ7Rx4hdg5gh" target="_blank" rel="noopener">⬇️ 下载客户端</a>
+    <a class="btn btn-ghost" href="#join">查看加入教程</a>
+  </div>
+</div>
+
+<!-- ===== 信息卡 ===== -->
+<div class="wrap cards">
+  <div class="card reveal">
+    <div class="icon">🌐</div>
+    <h3>服务器地址</h3>
+    <div class="big" id="card-addr">frp-way.com:54883</div>
+    <div class="sub">公网直连，输入地址即可进服</div>
+    <button class="copy-btn" onclick="copyIp(this)">复制地址</button>
+  </div>
+  <div class="card reveal">
+    <div class="icon">📦</div>
+    <h3>客户端版本</h3>
+    <div class="big" id="card-version">Java 26.3</div>
+    <div class="sub">Minecraft Java 版，官方启动器即可</div>
+  </div>
+  <div class="card reveal">
+    <div class="icon">🖥️</div>
+    <h3>支持平台</h3>
+    <div class="big">Windows / macOS / Linux</div>
+    <div class="sub">只要装得动 Java 版，都能进</div>
+  </div>
+</div>
+
+<!-- ===== 客户端要求 ===== -->
+<section class="block wrap" id="client">
+  <h2>客户端要求</h2>
+  <div class="panel reveal">
+    <div class="req-row">
+      <span class="k">客户端下载</span>
+      <span class="v"><a href="https://wwaps.lanzoue.com/iJ7Rx4hdg5gh" target="_blank" rel="noopener">点击下载（蓝奏云）</a></span>
+    </div>
+    <div class="req-row">
+      <span class="k">游戏版本</span>
+      <span class="v" id="req-version">26.3</span>
+    </div>
+    <div class="req-row">
+      <span class="k">游戏类型</span>
+      <span class="v">Minecraft Java 版（Java Edition）</span>
+    </div>
+    <div class="req-row">
+      <span class="k">加载器</span>
+      <span class="v">Spigot（原版客户端直连）</span>
+    </div>
+    <div class="req-row">
+      <span class="k">获取方式</span>
+      <span class="v">通过 Minecraft 官方启动器安装 26.3 版本</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 加入教程 ===== -->
+<section class="block wrap" id="join">
+  <h2>加入教程</h2>
+  <div class="steps">
+    <div class="step reveal">
+      <div class="num">1</div>
+      <div>
+        <h4>安装客户端</h4>
+        <p>下载上方客户端，或打开 Minecraft 官方启动器安装 <code>26.3</code> 版本（Java 版）。</p>
+      </div>
+    </div>
+    <div class="step reveal">
+      <div class="num">2</div>
+      <div>
+        <h4>进入多人游戏</h4>
+        <p>启动游戏后，在主界面点击「多人游戏」。</p>
+      </div>
+    </div>
+    <div class="step reveal">
+      <div class="num">3</div>
+      <div>
+        <h4>添加服务器</h4>
+        <p>点「添加服务器」，地址填 <code id="step-addr">frp-way.com:54883</code>，名字随意。</p>
+      </div>
+    </div>
+    <div class="step reveal">
+      <div class="num">4</div>
+      <div>
+        <h4>连接开玩</h4>
+        <p>双击服务器，等它连上，进去就是你的世界。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 特色 ===== -->
+<section class="block wrap" id="about">
+  <h2>服务器特色</h2>
+  <div class="features">
+    <div class="feature reveal">
+      <div class="f-icon">🌱</div>
+      <h4>原版生存</h4>
+      <p>土豆服务器，炸飞所有人，1帧能玩，2帧流畅，3帧电竞。</p>
+    </div>
+    <div class="feature reveal">
+      <div class="f-icon">⚖️</div>
+      <h4>默认配置</h4>
+      <p>难度、规则全部官方默认，不调不改，进来就是熟悉的原版体验。</p>
+    </div>
+    <div class="feature reveal">
+      <div class="f-icon">🧱</div>
+      <h4>稳定纯净</h4>
+      <p>官方原版服务端，无魔改无花活，重点是稳、省心。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p id="footer-name">我的世界 26.3 服务器</p>
+    <p style="margin-top:6px;">地址 <span id="footer-addr">frp-way.com:54883</span> · 版本 26.3 · Java 版</p>
+    <p style="margin-top:8px;font-size:12px;color:#8a8a8a;">服务器不是永久在线</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+  /* ===== 服务器信息配置（改这里就行） ===== */
+  const SERVER = {
+    name: "我的世界 26.3 服务器",
+    ip: "frp-way.com",        // 服务器 IP（公网填域名或 IP）
+    port: "54883",            // 端口
+    version: "26.3"           // 客户端版本
+  };
+  const ADDR = SERVER.ip + ":" + SERVER.port;
+
+  /* ===== 页面填充 ===== */
+  document.getElementById("nav-name").textContent = SERVER.name;
+  document.getElementById("hero-version").textContent = SERVER.version;
+  document.getElementById("card-addr").textContent = ADDR;
+  document.getElementById("card-version").textContent = "Java " + SERVER.version;
+  document.getElementById("req-version").textContent = SERVER.version;
+  document.getElementById("step-addr").textContent = ADDR;
+  document.getElementById("footer-name").textContent = SERVER.name;
+  document.getElementById("footer-addr").textContent = ADDR;
+
+  /* ===== 复制工具 ===== */
+  function copyText(text, btn){
+    function done(){
+      if(btn){
+        const old = btn.textContent;
+        btn.textContent = "✓ 已复制";
+        btn.classList.add("copied");
+        setTimeout(()=>{ btn.textContent = old; btn.classList.remove("copied"); }, 1600);
+      }
+      toast();
+    }
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+    }else{
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, done){
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    done();
+  }
+  function copyIp(btn){ copyText(ADDR, btn); }
+
+  let toastTimer;
+  function toast(){
+    const t = document.getElementById("toast");
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove("show"), 1800);
+  }
+
+  /* ===== 滚动入场动画 ===== */
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+        } else {
+          e.target.classList.remove('visible');
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('visible'));
+  }
+</script>
+</body>
+</html>
