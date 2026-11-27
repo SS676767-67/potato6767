@@ -65,6 +65,9 @@
   }
   .nav-cta:hover{filter:brightness(1.08);}
   .nav-cta:active{transform:translateY(2px);box-shadow:0 1px 0 var(--green-dark);}
+  .nav-actions{display:flex;gap:10px;align-items:center;}
+  .nav-cta-ghost{background:var(--panel2);color:var(--text);border:1px solid var(--border);box-shadow:none;}
+  .nav-cta-ghost:hover{filter:none;border-color:var(--green);color:var(--green);}
 
   .hero{position:relative;z-index:1;text-align:center;padding:84px 0 64px;}
   .hero h1{
@@ -163,6 +166,15 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
+  /* 团队弹窗 */
+  .modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;}
+  .modal-mask.show{display:flex;}
+  .modal{background:var(--panel);border:1px solid var(--border);border-radius:14px;max-width:600px;width:100%;max-height:80vh;overflow:auto;padding:28px;position:relative;box-shadow:0 18px 60px rgba(0,0,0,.5);}
+  .modal h3{font-size:21px;font-weight:900;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .modal .team-body{color:var(--text);line-height:1.9;white-space:pre-wrap;font-size:15px;}
+  .modal-close{position:absolute;top:14px;right:14px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:15px;line-height:1;}
+  .modal-close:hover{color:var(--green);border-color:var(--green);}
+
   /* ===== 滚动入场动画 ===== */
   .reveal{
     opacity:0;transform:translateY(28px);
@@ -177,6 +189,36 @@
   .features .feature:nth-child(3){transition-delay:.16s;}
   .steps .step:nth-child(4){transition-delay:.24s;}
 
+  /* ===== 动效增强 ===== */
+  #bg-canvas{position:fixed;inset:0;z-index:2;pointer-events:none;}
+
+  /* Logo 呼吸 */
+  @keyframes logoBreathe{0%,100%{filter:brightness(1);transform:scale(1);}50%{filter:brightness(1.2);transform:scale(1.06);}}
+  .logo{animation:logoBreathe 3.4s ease-in-out infinite;}
+
+  /* Hero 版本号发光脉冲 */
+  @keyframes titleGlow{0%,100%{text-shadow:0 0 10px rgba(107,224,79,.25);}50%{text-shadow:0 0 28px rgba(107,224,79,.65);}}
+  .hero h1 .accent{display:inline-block;animation:titleGlow 2.6s ease-in-out infinite;}
+
+  /* Hero 整块轻微浮动 */
+  @keyframes heroFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  .hero{animation:heroFloat 5s ease-in-out infinite;}
+
+  /* 卡片 / 特性 / 步骤 悬停动效 */
+  .card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;}
+  .card:hover{transform:translateY(-6px);border-color:var(--green-dark);box-shadow:0 16px 36px rgba(0,0,0,.45),0 0 20px rgba(94,196,77,.18);}
+  .feature{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;}
+  .feature:hover{transform:translateY(-5px);border-color:var(--green-dark);box-shadow:0 14px 30px rgba(0,0,0,.42),0 0 16px rgba(94,196,77,.16);}
+  .step{transition:transform .22s ease,border-color .22s ease;}
+  .step:hover{transform:translateX(5px);border-color:var(--green-dark);}
+  .step:hover .num{box-shadow:0 3px 0 var(--green-dark),0 0 16px rgba(107,224,79,.5);}
+
+  /* 按钮悬停发光 */
+  .btn-primary{transition:filter .18s ease,box-shadow .25s ease,transform .15s ease;}
+  .btn-primary:hover{filter:brightness(1.12);box-shadow:0 4px 0 var(--green-dark),0 0 24px rgba(107,224,79,.45);}
+  .nav-cta{transition:filter .18s ease,box-shadow .25s ease,transform .15s ease;}
+  .nav-cta:hover{filter:brightness(1.1);box-shadow:0 3px 0 var(--green-dark),0 0 18px rgba(107,224,79,.4);}
+
   @media(max-width:760px){
     .cards,.features{grid-template-columns:1fr;}
     .steps{grid-template-columns:1fr;}
@@ -185,6 +227,8 @@
 </style>
 </head>
 <body>
+
+<canvas id="bg-canvas"></canvas>
 
 <!-- ===== 导航 ===== -->
 <header>
@@ -196,7 +240,10 @@
         <small>原版生存 · 纯净默认</small>
       </div>
     </div>
-    <button class="nav-cta" onclick="copyIp(this)">复制地址</button>
+    <div class="nav-actions">
+      <button class="nav-cta" onclick="copyQQ(this)">加群拿地址</button>
+      <button class="nav-cta nav-cta-ghost" onclick="openTeam()">我们的团队</button>
+    </div>
   </div>
 </header>
 
@@ -205,7 +252,7 @@
   <h1>我的世界 <span class="accent" id="hero-version">26.3</span> 服务器</h1>
   <p>原版生存玩法，全默认配置，不魔改不花哨。带上客户端，输个地址，进服就玩。</p>
   <div class="hero-actions">
-    <button class="btn btn-primary" onclick="copyIp(this)">📋 复制服务器地址</button>
+    <button class="btn btn-primary" onclick="copyQQ(this)">🐧 加入 QQ 群</button>
     <a class="btn btn-primary" href="https://wwaps.lanzoue.com/iJ7Rx4hdg5gh" target="_blank" rel="noopener">⬇️ 下载客户端</a>
     <a class="btn btn-ghost" href="#join">查看加入教程</a>
   </div>
@@ -213,20 +260,21 @@
 
 <!-- ===== 信息卡 ===== -->
 <div class="wrap cards">
-  <div class="card reveal">
-    <div class="icon">🌐</div>
+  <div class="card">
+    <div class="icon">🐧</div>
     <h3>服务器地址</h3>
-    <div class="big" id="card-addr">frp-way.com:54883</div>
-    <div class="sub">公网直连，输入地址即可进服</div>
-    <button class="copy-btn" onclick="copyIp(this)">复制地址</button>
+    <div class="big" id="card-addr">进群获取</div>
+    <div class="sub">QQ 群 829636941 · 群公告里领地址</div>
+    <button class="copy-btn" onclick="copyQQ(this)">复制群号</button>
   </div>
-  <div class="card reveal">
+  <div class="card">
     <div class="icon">📦</div>
     <h3>客户端版本</h3>
     <div class="big" id="card-version">Java 26.3</div>
     <div class="sub">Minecraft Java 版，官方启动器即可</div>
+    <div class="sub" style="color:var(--gold);">客户端下载密码：1145</div>
   </div>
-  <div class="card reveal">
+  <div class="card">
     <div class="icon">🖥️</div>
     <h3>支持平台</h3>
     <div class="big">Windows / macOS / Linux</div>
@@ -265,28 +313,28 @@
 <section class="block wrap" id="join">
   <h2>加入教程</h2>
   <div class="steps">
-    <div class="step reveal">
+    <div class="step">
       <div class="num">1</div>
       <div>
         <h4>安装客户端</h4>
         <p>下载上方客户端，或打开 Minecraft 官方启动器安装 <code>26.3</code> 版本（Java 版）。</p>
       </div>
     </div>
-    <div class="step reveal">
+    <div class="step">
       <div class="num">2</div>
       <div>
         <h4>进入多人游戏</h4>
         <p>启动游戏后，在主界面点击「多人游戏」。</p>
       </div>
     </div>
-    <div class="step reveal">
+    <div class="step">
       <div class="num">3</div>
       <div>
         <h4>添加服务器</h4>
-        <p>点「添加服务器」，地址填 <code id="step-addr">frp-way.com:54883</code>，名字随意。</p>
+        <p>点「添加服务器」，地址填 QQ 群公告里的地址，名字随意。</p>
       </div>
     </div>
-    <div class="step reveal">
+    <div class="step">
       <div class="num">4</div>
       <div>
         <h4>连接开玩</h4>
@@ -300,17 +348,17 @@
 <section class="block wrap" id="about">
   <h2>服务器特色</h2>
   <div class="features">
-    <div class="feature reveal">
+    <div class="feature">
       <div class="f-icon">🌱</div>
       <h4>原版生存</h4>
       <p>土豆服务器，炸飞所有人，1帧能玩，2帧流畅，3帧电竞。</p>
     </div>
-    <div class="feature reveal">
+    <div class="feature">
       <div class="f-icon">⚖️</div>
       <h4>默认配置</h4>
       <p>难度、规则全部官方默认，不调不改，进来就是熟悉的原版体验。</p>
     </div>
-    <div class="feature reveal">
+    <div class="feature">
       <div class="f-icon">🧱</div>
       <h4>稳定纯净</h4>
       <p>官方原版服务端，无魔改无花活，重点是稳、省心。</p>
@@ -321,32 +369,44 @@
 <footer>
   <div class="wrap">
     <p id="footer-name">我的世界 26.3 服务器</p>
-    <p style="margin-top:6px;">地址 <span id="footer-addr">frp-way.com:54883</span> · 版本 26.3 · Java 版</p>
+    <p style="margin-top:6px;">地址进 QQ 群获取 · 版本 26.3 · Java 版</p>
     <p style="margin-top:8px;font-size:12px;color:#8a8a8a;">服务器不是永久在线</p>
+    <p style="margin-top:8px;font-size:12px;color:#8a8a8a;">꧁꫞「Six」☬「Seven」꫞꧂</p>
   </div>
 </footer>
 
 <div class="toast" id="toast">已复制到剪贴板</div>
 
+<div class="modal-mask" id="teamModal" onclick="if(event.target===this)closeTeam()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeTeam()">✕</button>
+    <h3>👥 我们的团队</h3>
+    <div class="team-body" id="teamBody">
+      <div style="margin-bottom:10px;"><b style="color:var(--green-glow)">服主</b>　总负责人，出钱、定规则、拍板所有大事，对接赞助、处理重大矛盾。</div>
+      <div><b style="color:var(--green-glow)">技术 / 后端运维</b>　滚木</div>
+      <div><b style="color:var(--green-glow)">插件 / 模组开发</b>　滚木</div>
+      <div><b style="color:var(--green-glow)">管理员</b>　滚木</div>
+      <div><b style="color:var(--green-glow)">内容策划</b>　滚木</div>
+      <div><b style="color:var(--green-glow)">美工 / 宣传</b>　滚木</div>
+      <div><b style="color:var(--green-glow)">社群接待</b>　滚木</div>
+    </div>
+  </div>
+</div>
+
 <script>
   /* ===== 服务器信息配置（改这里就行） ===== */
   const SERVER = {
     name: "我的世界 26.3 服务器",
-    ip: "frp-way.com",        // 服务器 IP（公网填域名或 IP）
-    port: "54883",            // 端口
     version: "26.3"           // 客户端版本
   };
-  const ADDR = SERVER.ip + ":" + SERVER.port;
+  const QQ = "829636941";     // QQ 群号（服务器地址进群获取，不公开）
 
   /* ===== 页面填充 ===== */
   document.getElementById("nav-name").textContent = SERVER.name;
   document.getElementById("hero-version").textContent = SERVER.version;
-  document.getElementById("card-addr").textContent = ADDR;
   document.getElementById("card-version").textContent = "Java " + SERVER.version;
   document.getElementById("req-version").textContent = SERVER.version;
-  document.getElementById("step-addr").textContent = ADDR;
   document.getElementById("footer-name").textContent = SERVER.name;
-  document.getElementById("footer-addr").textContent = ADDR;
 
   /* ===== 复制工具 ===== */
   function copyText(text, btn){
@@ -376,7 +436,11 @@
     document.body.removeChild(ta);
     done();
   }
-  function copyIp(btn){ copyText(ADDR, btn); }
+  function copyQQ(btn){ copyText(QQ, btn); }
+
+  /* ===== 团队弹窗 ===== */
+  function openTeam(){ document.getElementById('teamModal').classList.add('show'); }
+  function closeTeam(){ document.getElementById('teamModal').classList.remove('show'); }
 
   let toastTimer;
   function toast(){
@@ -393,8 +457,7 @@
       entries.forEach(e => {
         if (e.isIntersecting) {
           e.target.classList.add('visible');
-        } else {
-          e.target.classList.remove('visible');
+          io.unobserve(e.target);   // 只触发一次，向上滑不重放
         }
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
@@ -402,6 +465,69 @@
   } else {
     revealEls.forEach(el => el.classList.add('visible'));
   }
+
+  /* ===== 背景像素粒子（MC 风格） ===== */
+  (function(){
+    const cv = document.getElementById('bg-canvas');
+    if(!cv) return;
+    const ctx = cv.getContext('2d');
+    const COLORS = ['#5ec44d','#6be04f','#3c8a30','#f2c94c'];
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0, H = 0, parts = [], raf = null;
+
+    function resize(){
+      W = cv.width = window.innerWidth;
+      H = cv.height = window.innerHeight;
+      const count = Math.max(28, Math.min(80, Math.round(W * H / 26000)));
+      parts = Array.from({length: count}, spawn);
+    }
+    function spawn(){
+      return {
+        x: Math.random()*W,
+        y: Math.random()*H,
+        r: Math.random()*2.4 + 1,
+        vy: Math.random()*0.55 + 0.18,
+        vx: Math.random()*0.4 - 0.2,
+        a: Math.random()*0.45 + 0.15,
+        c: COLORS[(Math.random()*COLORS.length)|0],
+        tw: Math.random()*Math.PI*2
+      };
+    }
+    function tick(t){
+      ctx.clearRect(0,0,W,H);
+      for(const p of parts){
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(t/1000 + p.tw)*0.14;
+        if(p.y > H + 12){ p.y = -12; p.x = Math.random()*W; }
+        if(p.x > W + 12) p.x = -12;
+        if(p.x < -12) p.x = W + 12;
+        const blink = 0.55 + 0.45*Math.sin(t/620 + p.tw);
+        ctx.globalAlpha = p.a * blink;
+        ctx.fillStyle = p.c;
+        ctx.fillRect(p.x, p.y, p.r, p.r);
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(tick);
+    }
+    function start(){
+      resize();
+      if(reduceMotion){
+        // 减少动态：只画一帧静态粒子
+        ctx.clearRect(0,0,W,H);
+        for(const p of parts){
+          ctx.globalAlpha = p.a;
+          ctx.fillStyle = p.c;
+          ctx.fillRect(p.x, p.y, p.r, p.r);
+        }
+        ctx.globalAlpha = 1;
+        return;
+      }
+      if(raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+    }
+    window.addEventListener('resize', start);
+    start();
+  })();
 </script>
 </body>
 </html>
