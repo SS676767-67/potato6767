@@ -175,6 +175,48 @@
   .modal-close{position:absolute;top:14px;right:14px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:15px;line-height:1;}
   .modal-close:hover{color:var(--green);border-color:var(--green);}
 
+  /* ===== 常见问题 FAQ ===== */
+  .faq{border:1px solid var(--border);border-radius:10px;margin-bottom:10px;background:var(--panel2);overflow:hidden;}
+  .faq:last-child{margin-bottom:0;}
+  .faq summary{
+    cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;font-size:15px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .faq summary::-webkit-details-marker{display:none;}
+  .faq summary::after{
+    content:"＋";color:var(--green);font-weight:900;transition:.2s;flex:0 0 auto;
+  }
+  .faq[open] summary::after{content:"－";}
+  .faq summary:hover{color:var(--green);}
+  .faq-a{padding:0 16px 14px;color:var(--muted);font-size:14px;line-height:1.8;}
+  .faq-a code{
+    background:#0b120a;border:1px solid var(--border);border-radius:5px;padding:2px 8px;
+    font-family:"Cascadia Code","Consolas",monospace;color:var(--green-glow);font-size:13px;
+  }
+  .faq-a b{color:var(--gold);font-weight:700;}
+  .faq-play{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:34px;height:34px;border-radius:8px;float:right;margin:0 16px 8px 12px;
+    background:var(--panel2);border:1px solid var(--border);color:var(--green);
+    cursor:pointer;font-size:16px;transition:.15s;
+  }
+  .faq-play:hover{border-color:var(--green);background:rgba(94,196,77,.12);}
+  .faq-audio{display:none;}
+  .faq-tip{
+    position:fixed;pointer-events:none;z-index:220;
+    background:#0b120a;border:1px solid var(--green-dark);color:var(--text);
+    padding:6px 12px;border-radius:8px;font-size:13px;white-space:nowrap;
+    opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;
+  }
+  .faq-tip.show{opacity:1;transform:translateY(0);}
+
+  /* ===== 全屏视频 ===== */
+  .video-mask{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:120;display:none;align-items:center;justify-content:center;}
+  .video-mask.show{display:flex;}
+  .video-mask video{max-width:100%;max-height:100%;outline:none;}
+  .video-close{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;width:44px;height:44px;border-radius:10px;cursor:pointer;font-size:20px;line-height:1;z-index:121;}
+  .video-close:hover{background:var(--green);color:#0b120a;border-color:var(--green);}
+
   /* ===== 滚动入场动画 ===== */
   .reveal{
     opacity:0;transform:translateY(28px);
@@ -256,6 +298,11 @@
     <a class="btn btn-primary" href="https://wwaps.lanzoue.com/iJ7Rx4hdg5gh" target="_blank" rel="noopener">⬇️ 下载客户端</a>
     <a class="btn btn-ghost" href="#join">查看加入教程</a>
   </div>
+  <div class="status checking" id="statusPill">
+    <span class="dot"></span>
+    <span id="statusText">正在检测服务器状态…</span>
+  </div>
+  <div class="status-hint" id="statusHint">—</div>
 </div>
 
 <!-- ===== 信息卡 ===== -->
@@ -312,7 +359,7 @@
 <!-- ===== 加入教程 ===== -->
 <section class="block wrap" id="join">
   <h2>加入教程</h2>
-  <div class="steps">
+  <div class="steps reveal">
     <div class="step">
       <div class="num">1</div>
       <div>
@@ -347,7 +394,7 @@
 <!-- ===== 特色 ===== -->
 <section class="block wrap" id="about">
   <h2>服务器特色</h2>
-  <div class="features">
+  <div class="features reveal">
     <div class="feature">
       <div class="f-icon">🌱</div>
       <h4>原版生存</h4>
@@ -366,12 +413,60 @@
   </div>
 </section>
 
+<!-- ===== 常见问题 ===== -->
+<section class="block wrap" id="faq">
+  <h2>常见问题</h2>
+  <div class="panel reveal">
+    <details class="faq">
+      <summary>怎么进入服务器？</summary>
+      <button class="faq-play">🔊</button><audio class="faq-audio" src="assets/1.mp3" preload="none"></audio>
+      <div class="faq-a">下载客户端（密码 1145）→ 启动游戏 → 多人游戏 → 添加服务器 → 地址填 QQ 群公告里的地址 → 连接即可。</div>
+    </details>
+    <details class="faq">
+      <summary>客户端下载密码是多少？</summary>
+      <button class="faq-play">🔊</button><audio class="faq-audio" src="assets/2.mp3" preload="none"></audio>
+      <div class="faq-a">网盘密码 <b>1145</b>，下载链接在页面顶部和「客户端要求」板块。</div>
+    </details>
+    <details class="faq">
+      <summary>服务器地址是多少？</summary>
+      <button class="faq-play">🔊</button><audio class="faq-audio" src="assets/3.mp3" preload="none"></audio>
+      <div class="faq-a">地址在 QQ 群公告里，进群获取（群号 <b>829636941</b>）。</div>
+    </details>
+    <details class="faq">
+      <summary>需要正版账号吗？</summary>
+      <button class="faq-play">🔊</button><audio class="faq-audio" src="assets/4.mp3" preload="none"></audio>
+      <div class="faq-a">不用，服务器是离线模式，<b>正版、离线账号都能进</b>。</div>
+    </details>
+    <details class="faq">
+      <summary>服务器是什么版本？</summary>
+      <button class="faq-play">🔊</button><audio class="faq-audio" src="assets/5.mp3" preload="none"></audio>
+      <div class="faq-a">Java 版 26.3，原版生存玩法，全默认配置。</div>
+    </details>
+    <details class="faq">
+      <summary>支持哪些平台？</summary>
+      <button class="faq-play">🔊</button><audio class="faq-audio" src="assets/6.mp3" preload="none"></audio>
+      <div class="faq-a">Windows / macOS / Linux 都能玩，只要装得动 Java 版。</div>
+    </details>
+    <details class="faq">
+      <summary>有 QQ 群吗？</summary>
+      <button class="faq-play">🔊</button><audio class="faq-audio" src="assets/7.mp3" preload="none"></audio>
+      <div class="faq-a">有，群号 <b>829636941</b>，进群看公告、找服主。</div>
+    </details>
+    <details class="faq">
+      <summary>为什么有时候连不上 / 显示不在线？</summary>
+      <button class="faq-play">🔊</button><audio class="faq-audio" src="assets/8.mp3" preload="none"></audio>
+      <div class="faq-a">服务器不是 24 小时常开，服主没开服时就会显示不在线。先看页面顶部的状态，还不行就进 QQ 群喊服主。</div>
+    </details>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <p id="footer-name">我的世界 26.3 服务器</p>
     <p style="margin-top:6px;">地址进 QQ 群获取 · 版本 26.3 · Java 版</p>
     <p style="margin-top:8px;font-size:12px;color:#8a8a8a;">服务器不是永久在线</p>
     <p style="margin-top:8px;font-size:12px;color:#8a8a8a;">꧁꫞「Six」☬「Seven」꫞꧂</p>
+    <button class="nav-cta nav-cta-ghost" style="margin-top:14px;" onclick="openVideo()">点击获得1古戈尔金圆券</button>
   </div>
 </footer>
 
@@ -393,13 +488,20 @@
   </div>
 </div>
 
+<div class="video-mask" id="videoMask" onclick="if(event.target===this)closeVideo()">
+  <button class="video-close" onclick="closeVideo()">✕</button>
+  <video id="promoVideo" src="assets/video.mp4" controls playsinline></video>
+</div>
+
+<div class="faq-tip" id="faqTip">点击播放棍哥鬼叫</div>
+
 <script>
   /* ===== 服务器信息配置（改这里就行） ===== */
   const SERVER = {
     name: "我的世界 26.3 服务器",
     version: "26.3"           // 客户端版本
   };
-  const QQ = "829636941";     // QQ 群号（服务器地址进群获取，不公开）
+  const QQ = "829636941";     // QQ 群号
 
   /* ===== 页面填充 ===== */
   document.getElementById("nav-name").textContent = SERVER.name;
@@ -442,6 +544,120 @@
   function openTeam(){ document.getElementById('teamModal').classList.add('show'); }
   function closeTeam(){ document.getElementById('teamModal').classList.remove('show'); }
 
+  /* ===== 全屏视频 ===== */
+  function openVideo(){
+    const mask = document.getElementById('videoMask');
+    const video = document.getElementById('promoVideo');
+    mask.classList.add('show');
+    video.currentTime = 0;
+    video.play();
+  }
+  function closeVideo(){
+    const mask = document.getElementById('videoMask');
+    const video = document.getElementById('promoVideo');
+    video.pause();
+    video.currentTime = 0;
+    mask.classList.remove('show');
+  }
+
+  /* ===== FAQ 音频播放 ===== */
+  let faqAudio = null;
+  document.querySelectorAll('.faq-play').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const audio = btn.nextElementSibling;
+      if(!audio || !audio.src) return;
+      if(faqAudio && faqAudio !== audio){ faqAudio.pause(); }
+      if(audio.paused){ audio.play(); }
+      else { audio.pause(); }
+      faqAudio = audio;
+    });
+  });
+
+  /* ===== 播放按钮悬停提示 ===== */
+  const faqTip = document.getElementById('faqTip');
+  function moveTip(e){
+    faqTip.style.left = (e.clientX + 14) + 'px';
+    faqTip.style.top = (e.clientY + 16) + 'px';
+  }
+  document.querySelectorAll('.faq-play').forEach(btn => {
+    btn.addEventListener('mouseenter', (e) => {
+      faqTip.classList.add('show');
+      moveTip(e);
+    });
+    btn.addEventListener('mousemove', moveTip);
+    btn.addEventListener('mouseleave', () => {
+      faqTip.classList.remove('show');
+    });
+  });
+
+  /* ===== 服务器状态检测（接口盒子国内 API，浏览器直连） ===== */
+  const SRV_HOST = "frp-way.com";
+  const SRV_PORT = 54883;
+  const API_ID = "10024256";
+  const API_KEY = "131103131103";
+  const REFRESH_SEC = 60;   // 自动刷新间隔（秒）
+
+  let cdTimer = null;
+  let cdLeft = REFRESH_SEC;
+
+  function updateCd(){
+    const hint = document.getElementById("statusHint");
+    if(hint) hint.textContent = `${cdLeft} 秒后自动刷新`;
+  }
+
+  function startCountdown(){
+    cdLeft = REFRESH_SEC;
+    updateCd();
+    clearInterval(cdTimer);
+    cdTimer = setInterval(() => {
+      cdLeft--;
+      if(cdLeft <= 0){
+        clearInterval(cdTimer);
+        checkStatus();
+      }else{
+        updateCd();
+      }
+    }, 1000);
+  }
+
+  async function checkStatus(){
+    const pill = document.getElementById("statusPill");
+    const text = document.getElementById("statusText");
+    if(!pill || !text) return;
+    pill.className = "status checking";
+    text.textContent = "正在检测服务器状态…";
+    let online = false;
+    let on = 0, mx = "?", ver = "";
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);    // 5 秒超时，防止一直卡在检测中
+    try{
+      const url = `https://cn.apihz.cn/api/fun/mcserver.php?id=${API_ID}&key=${API_KEY}&host=${SRV_HOST}&port=${SRV_PORT}`;
+      const res = await fetch(url, {cache:"no-store", signal: ctrl.signal});
+      if(res.ok){
+        const d = await res.json();
+        if(d && d.code === 200 && d.data && d.data.status){
+          online = true;
+          on = (d.data.players != null) ? d.data.players : 0;
+          mx = (d.data.max_players != null) ? d.data.max_players : "?";
+          ver = d.data.version || "";
+        }
+      }
+    }catch(e){
+      /* 超时或网络错误：视为不在线 */
+    }finally{
+      clearTimeout(timer);
+    }
+    if(online){
+      pill.className = "status online";
+      text.textContent = `在线 · ${on}/${mx} 人${ver ? " · " + ver : ""}`;
+    }else{
+      pill.className = "status offline";
+      text.textContent = "服务器不在线";
+    }
+    startCountdown();
+  }
+  checkStatus();
+
   let toastTimer;
   function toast(){
     const t = document.getElementById("toast");
@@ -453,15 +669,26 @@
   /* ===== 滚动入场动画 ===== */
   const revealEls = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
+    // 初始就在视口内的元素：直接显示，不播动画（首屏/刷新不播）
+    revealEls.forEach(el => {
+      if (el.getBoundingClientRect().top < window.innerHeight) {
+        el.classList.add('visible');
+      }
+    });
+    // 初始在视口外的元素：往下滑进入时播一次，往上滑不重放
     const io = new IntersectionObserver((entries) => {
       entries.forEach(e => {
         if (e.isIntersecting) {
           e.target.classList.add('visible');
-          io.unobserve(e.target);   // 只触发一次，向上滑不重放
+          io.unobserve(e.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
-    revealEls.forEach(el => io.observe(el));
+    }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
+    revealEls.forEach(el => {
+      if (!el.classList.contains('visible')) {
+        io.observe(el);
+      }
+    });
   } else {
     revealEls.forEach(el => el.classList.add('visible'));
   }
