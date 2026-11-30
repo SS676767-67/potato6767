@@ -175,6 +175,18 @@
   .modal-close{position:absolute;top:14px;right:14px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:15px;line-height:1;}
   .modal-close:hover{color:var(--green);border-color:var(--green);}
 
+  /* 在线玩家弹窗 */
+  .players-count{color:var(--green-glow);font-weight:800;margin-bottom:10px;font-size:14px;}
+  .players-body{color:var(--text);font-size:15px;}
+  .player-item{
+    display:flex;align-items:center;gap:9px;padding:9px 12px;
+    background:var(--panel2);border:1px solid var(--border);border-radius:8px;
+    margin-bottom:7px;font-weight:700;font-size:14px;
+  }
+  .player-item::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green-glow);box-shadow:0 0 8px var(--green-glow);flex:0 0 auto;}
+  .players-empty{color:var(--muted);line-height:1.9;font-size:14px;}
+  .players-note{color:#8a8a8a;font-size:12px;margin-top:10px;text-align:center;}
+
   /* ===== 常见问题 FAQ ===== */
   .faq{border:1px solid var(--border);border-radius:10px;margin-bottom:10px;background:var(--panel2);overflow:hidden;}
   .faq:last-child{margin-bottom:0;}
@@ -285,6 +297,7 @@
     <div class="nav-actions">
       <button class="nav-cta" onclick="copyQQ(this)">加群拿地址</button>
       <button class="nav-cta nav-cta-ghost" onclick="openTeam()">我们的团队</button>
+      <button class="nav-cta nav-cta-ghost" onclick="openPlayers()">在线玩家</button>
     </div>
   </div>
 </header>
@@ -488,6 +501,14 @@
   </div>
 </div>
 
+<div class="modal-mask" id="playersModal" onclick="if(event.target===this)closePlayers()">
+  <div class="modal">
+    <button class="modal-close" onclick="closePlayers()">✕</button>
+    <h3>🟢 在线玩家</h3>
+    <div class="players-body" id="playersBody">加载中…</div>
+  </div>
+</div>
+
 <div class="video-mask" id="videoMask" onclick="if(event.target===this)closeVideo()">
   <button class="video-close" onclick="closeVideo()">✕</button>
   <video id="promoVideo" src="https://cdn.jsdelivr.net/gh/SS676767-67/potato6767@main/assets/video.mp4" controls playsinline></video>
@@ -543,6 +564,33 @@
   /* ===== 团队弹窗 ===== */
   function openTeam(){ document.getElementById('teamModal').classList.add('show'); }
   function closeTeam(){ document.getElementById('teamModal').classList.remove('show'); }
+  /* ===== 在线玩家弹窗 ===== */
+  function openPlayers(){ renderPlayers(); document.getElementById('playersModal').classList.add('show'); }
+  function closePlayers(){ document.getElementById('playersModal').classList.remove('show'); }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function renderPlayers(){
+    const body = document.getElementById('playersBody');
+    if(!body) return;
+    if(!serverOnline){
+      body.innerHTML = '<div class="players-empty">服务器不在线，暂时没有在线玩家。</div>';
+      return;
+    }
+    let html = `<div class="players-count">在线 ${onlineCount}/${onlineMax} 人</div>`;
+    if(playerNames.length === 0){
+      html += '<div class="players-empty">服务器在线，但没抓到玩家名单（可能刚开服，或接口没返回名字）。</div>';
+    }else{
+      playerNames.forEach(p => {
+        const name = (typeof p === 'string') ? p : (p && p.name) ? p.name : '未知玩家';
+        html += `<div class="player-item">${escapeHtml(name)}</div>`;
+      });
+      if(playerNames.length >= 12){
+        html += '<div class="players-note">最多显示 12 个人</div>';
+      }
+    }
+    body.innerHTML = html;
+  }
 
   /* ===== 全屏视频 ===== */
   function openVideo(){
@@ -599,6 +647,10 @@
 
   let cdTimer = null;
   let cdLeft = REFRESH_SEC;
+  let serverOnline = false;   // 服务器是否在线（供在线玩家弹窗用）
+  let onlineCount = 0;        // 当前在线人数
+  let onlineMax = 0;          // 最大人数
+  let playerNames = [];       // 在线玩家名列表
 
   function updateCd(){
     const hint = document.getElementById("statusHint");
@@ -640,6 +692,8 @@
           on = (d.data.players != null) ? d.data.players : 0;
           mx = (d.data.max_players != null) ? d.data.max_players : "?";
           ver = d.data.version || "";
+          const sample = d.data.players_sample || [];
+          playerNames = Array.isArray(sample) ? sample : [];
         }
       }
     }catch(e){
@@ -647,6 +701,10 @@
     }finally{
       clearTimeout(timer);
     }
+    serverOnline = online;
+    onlineCount = on;
+    onlineMax = mx;
+    if(!online){ playerNames = []; }
     if(online){
       pill.className = "status online";
       text.textContent = `在线 · ${on}/${mx} 人${ver ? " · " + ver : ""}`;
